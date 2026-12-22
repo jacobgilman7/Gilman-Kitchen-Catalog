@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6efe3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Kitchen">
+<title>Gilman Kitchen Catalog</title>
+<meta name="claude:search" content="A phone app for cooking a list of family recipes, checking each one off, and keeping a photo, rating and tip for every time a dish gets made. Warm paper-and-tomato kitchen look with a progress ring, a step-by-step cook mode and gold spoons earned for every dish cooked, in a Handed Down section of family recipes and a section for new ones. Like a recipe box crossed with a checklist game.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="splash" aria-hidden="true">
+  <img src="icons/icon-512.png" alt="">
+  <p id="splashName">Gilman Kitchen Catalog</p>
+</div>
+
+<main id="v-boot" class="boot">Opening the kitchen…</main>
+
+<!-- Sign in -->
+<main id="v-login" class="solo" hidden>
+  <img class="solo-icon" src="icons/icon-192.png" alt="">
+  <h1 class="serif">Welcome to the kitchen</h1>
+  <p class="muted">Sign in once and this phone will remember you.</p>
+  <form id="lgForm" class="stack" autocomplete="on">
+    <label class="field"><span>Email</span><input id="email" type="email" autocomplete="username" inputmode="email" required></label>
+    <label class="field"><span>Password</span><input id="password" type="password" autocomplete="current-password" required></label>
+    <button id="lgGo" class="btn big" type="submit">Sign In</button>
+  </form>
+  <button id="lgLink" class="btn ghost" type="button" hidden>Email me a sign-in link instead</button>
+  <p id="lgStatus" class="status" role="status"></p>
+</main>
+
+<!-- Set a password (after an invite or sign-in link) -->
+<main id="v-setpw" class="solo" hidden>
+  <h1 class="serif">Pick a password</h1>
+  <p class="muted">You'll use it with your email next time, if this phone ever forgets you.</p>
+  <form id="pwForm" class="stack">
+    <input id="pwUser" type="email" autocomplete="username" hidden>
+    <label class="field"><span>New password (8 or more characters)</span><input id="pw1" type="password" autocomplete="new-password" minlength="8" required></label>
+    <button class="btn big" type="submit">Save password</button>
+  </form>
+  <button id="pwSkip" class="btn ghost" type="button">Not now</button>
+  <p id="pwStatus" class="status" role="status"></p>
+</main>
+
+<div id="app" hidden>
+  <header class="top" id="top" hidden>
+    <button class="back" id="backBtn" type="button" aria-label="Back">‹ <span id="backLabel">Home</span></button>
+    <span class="top-title" id="topTitle"></span>
+  </header>
+
+  <!-- Home -->
+  <section id="v-home" class="view home">
+    <p class="eyebrow" id="today"></p>
+    <h1 class="hello serif" id="hello">Hello</h1>
+    <p class="hello-sub">What are we cooking today?</p>
+
+    <a class="progress" href="#handed" id="progressCard">
+      <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+        <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52"></circle>
+      </svg>
+      <div class="ring-text"><strong id="ringNum">0</strong><span id="ringOf">of 0 cooked</span></div>
+    </a>
+    <a class="spoon-count" id="spoonCount" href="#spoons"></a>
+
+    <div id="nextCard"></div>
+
+    <nav class="tiles" aria-label="Sections">
+      <a class="tile" href="#handed"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5 12 4l8 3.5v9L12 20l-8-3.5z"/><path d="M12 11.5 4 7.5M12 11.5l8-4M12 11.5V20"/></svg></span><span>Handed Down</span></a>
+      <a class="tile" href="#new"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.2 5 5.3.5-4 3.6 1.2 5.3L12 15.2 7.3 17.9l1.2-5.3-4-3.6 5.3-.5z"/></svg></span><span>New Favorites</span></a>
+      <a class="tile" href="#spoons"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="15.6" cy="8.4" rx="4.3" ry="5.6" transform="rotate(45 15.6 8.4)"/><path d="M12.4 11.6 4.6 19.4a1.5 1.5 0 0 0 2.1 2.1l7.8-7.8"/></svg></span><span>Gold Spoons</span></a>
+      <a class="tile" href="#journal"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span>Journal</span></a>
+    </nav>
+    <p class="foot" id="footNote"></p>
+  </section>
+
+  <!-- Recipe checklist -->
+  <section id="v-recipes" class="view" hidden>
+    <h1 class="serif page-h" id="listH">Handed Down</h1>
+    <p class="list-blurb" id="listBlurb"></p>
+    <p class="muted" id="listSum"></p>
+    <div class="seg" role="tablist">
+      <button type="button" data-f="all" class="on">All</button>
+      <button type="button" data-f="todo">To cook</button>
+      <button type="button" data-f="done">Cooked</button>
+    </div>
+    <ul class="checklist" id="list"></ul>
+    <a class="btn ghost" id="listAdd" href="#add/handed">＋ Add a recipe</a>
+  </section>
+
+  <!-- One recipe -->
+  <section id="v-recipe" class="view" hidden>
+    <div id="rcBody"></div>
+  </section>
+
+  <!-- Cook mode -->
+  <section id="v-cook" class="view cook" hidden>
+    <p class="eyebrow" id="ckWhere"></p>
+    <h1 class="serif" id="ckTitle"></h1>
+    <div id="ckStage"></div>
+    <div class="cook-nav">
+      <button class="btn ghost" id="ckPrev" type="button">‹ Back</button>
+      <button class="btn big" id="ckNext" type="button">Next ›</button>
+    </div>
+    <p class="muted small" id="ckAwake"></p>
+  </section>
+
+  <!-- We cooked it -->
+  <section id="v-done" class="view" hidden>
+    <h1 class="serif page-h">We cooked it!</h1>
+    <p class="muted" id="dnFor"></p>
+    <form id="dnForm" class="stack">
+      <div class="field"><span>Photo of the dish</span>
+        <label class="photo-pick"><input id="dnPhoto" type="file" accept="image/*"><span id="dnPhotoText">Add a photo</span></label>
+        <div id="dnPrev" class="prev" hidden></div>
+      </div>
+      <div class="field"><span>How did it turn out?</span>
+        <div class="hearts" id="dnHearts" role="radiogroup" aria-label="Rating"></div>
+      </div>
+      <label class="field"><span>Who cooked?</span>
+        <select id="dnWith">
+          <option>Cooked with Jacob</option>
+          <option>Cooked on my own</option>
+          <option>Cooked with family</option>
+        </select>
+      </label>
+      <label class="field"><span>Date</span><input id="dnDate" type="date" required></label>
+      <label class="field"><span>Mom's tip</span><textarea id="dnTip" rows="3" placeholder="The little secret that makes it ours"></textarea></label>
+      <label class="field"><span>Next time</span><textarea id="dnNext" rows="2" placeholder="Anything to change next time"></textarea></label>
+      <button class="btn big gold" id="dnGo" type="submit">Earn the gold spoon</button>
+    </form>
+  </section>
+
+  <!-- Gold spoons and milestones -->
+  <section id="v-spoons" class="view" hidden>
+    <h1 class="serif page-h">Gold Spoons</h1>
+    <p class="muted" id="stSum"></p>
+    <div class="badges" id="badges"></div>
+    <h2 class="serif sub-h">Every dish</h2>
+    <div id="stampGrid"></div>
+  </section>
+
+  <!-- Journal of everything cooked -->
+  <section id="v-journal" class="view" hidden>
+    <h1 class="serif page-h">Journal</h1>
+    <p class="muted">Every time a recipe got made, newest first.</p>
+    <ul class="journal" id="journal"></ul>
+  </section>
+
+  <!-- Add or change a recipe -->
+  <section id="v-edit" class="view" hidden>
+    <h1 class="serif page-h" id="edH">Add a recipe</h1>
+    <form id="edForm" class="stack">
+      <input id="edId" type="hidden">
+      <label class="field"><span>Name of the dish</span><input id="edTitle" required maxlength="80"></label>
+      <label class="field"><span>Where it goes</span>
+        <select id="edSec"><option value="handed_down">Handed Down</option><option value="new">New Favorites</option></select>
+      </label>
+      <label class="field"><span>Kind</span>
+        <select id="edCat"><option>Dinner</option><option>Side</option><option>Breakfast</option><option>Dessert</option><option>Holiday</option><option>Snack</option></select>
+      </label>
+      <label class="field"><span>The story behind it</span><textarea id="edStory" rows="3" placeholder="When we made it, who taught it, why it matters"></textarea></label>
+      <label class="field"><span>Ingredients, one per line</span><textarea id="edIng" rows="6"></textarea></label>
+      <label class="field"><span>Steps, one per line</span><textarea id="edSteps" rows="7"></textarea></label>
+      <div class="field"><span>Photo of the original recipe card (optional)</span>
+        <label class="photo-pick"><input id="edPhoto" type="file" accept="image/*"><span id="edPhotoText">Add the card photo</span></label>
+        <div id="edPrev" class="prev" hidden></div>
+      </div>
+      <button class="btn big" id="edGo" type="submit">Save recipe</button>
+      <button class="btn danger" id="edDel" type="button" hidden>Remove this recipe</button>
+    </form>
+  </section>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="confetti" aria-hidden="true"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
