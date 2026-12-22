@@ -1,9 +1,9 @@
 // Jacob fills in these two values from Supabase: Project Settings > API.
 // The publishable (anon) key is made to sit in a web page; the recipes are protected by sign-in.
-// While both are empty the app runs in preview mode with sample recipes saved on this phone only.
+// If both are ever emptied, the app runs in preview mode, saved on that phone only.
 window.KR_CONFIG = {
   appName: "Gilman Kitchen Catalog",
   shortName: "Kitchen",
-  supabaseUrl: "",
-  supabaseAnonKey: ""
+  supabaseUrl: "https://hyvkyaqlfajfbfypckqs.supabase.co",
+  supabaseAnonKey: "sb_publishable_igv6x19iUMn1yMjyN1h7nQ_yjUa4HB6"
 };

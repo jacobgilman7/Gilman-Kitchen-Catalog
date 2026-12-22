@@ -20,7 +20,7 @@ const MILESTONES = [
 ];
 
 let sb = null, me = null, myName = '', recipes = [], cooks = [], urls = {}, urlsAt = 0, started = false, filter = 'all', cameFrom = '';
-let wakeLock = null, cookState = null;
+let wakeLock = null, cookState = null, loadFailed = false;
 
 function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), ms || 2600); }
 function uid() { return (crypto.randomUUID && crypto.randomUUID()) || ('id' + Date.now() + Math.random().toString(16).slice(2)); }
@@ -193,12 +193,13 @@ function showHome() {
   const fg = $('ringFg'), full = 2 * Math.PI * 52;
   fg.style.strokeDashoffset = full; requestAnimationFrame(() => requestAnimationFrame(() => { fg.style.strokeDashoffset = total ? full * (1 - n / total) : full; }));
   const nx = nextUp();
-  $('nextCard').innerHTML = nx
+  $('nextCard').innerHTML = loadFailed && !recipes.length ? `<div class="next"><small>No signal</small><b>The recipes will show when you have a signal</b><span>Open the app again in a bit.</span></div>`
+    : nx
     ? `<a class="next" href="#r/${nx.id}"><small>Up next</small><b>${esc(nx.title)}</b><span>Tap to see the recipe</span></a>`
     : recipes.length ? `<div class="next"><small>All done</small><b>Every recipe is cooked</b><span>Add another, or cook a favorite again.</span></div>`
             : `<a class="next" href="#add/handed"><small>Start here</small><b>Add the first recipe</b><span>Tap to add it</span></a>`;
   $('footNote').textContent = PREVIEW ? 'Preview mode: saved on this phone only.' : '';
-  if (!myName) askName();
+  if (!myName && !loadFailed) askName();
 }
 
 function askName() {
@@ -347,7 +348,7 @@ async function showEdit(id, secKey) {
   }
 }
 
-async function reload() { await store.load(); }
+async function reload() { await store.load(); loadFailed = false; }
 
 function celebrate() {
   const box = $('confetti'), colors = ['#c2452d', '#c99a3b', '#7f9a7a', '#7a4e2d', '#e9c46f'];
@@ -419,7 +420,7 @@ function hideSplash() {
 async function start() {
   if (started) return; started = true;
   $('v-boot').hidden = true; $('v-login').hidden = true; $('v-setpw').hidden = true; $('app').hidden = false;
-  try { await reload(); } catch (er) { console.error(er); toast(denied(er) ? DENIED : 'Could not load the recipes. Check the signal.', 5000); }
+  try { await reload(); loadFailed = false; } catch (er) { loadFailed = !denied(er); console.error(er); toast(denied(er) ? DENIED : 'Could not load the recipes. Check the signal.', 5000); }
   try { myName = await store.getName(me); } catch (e) { myName = ''; }
   hideSplash(); route();
 }
@@ -477,5 +478,6 @@ function boot() {
   });
 }
 
+window.addEventListener('online', () => { if (started && loadFailed) reload().then(async () => { try { myName = await store.getName(me); } catch (e) {} route(); }).catch(() => {}); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 boot();
