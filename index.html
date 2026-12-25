@@ -52,9 +52,10 @@
 </main>
 
 <div id="app" hidden>
-  <header class="top" id="top" hidden>
+  <header class="top" id="top">
     <button class="back" id="backBtn" type="button" aria-label="Back">‹ <span id="backLabel">Home</span></button>
     <span class="top-title" id="topTitle"></span>
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
 
   <!-- Home -->
@@ -181,6 +182,23 @@
   </section>
 </div>
 
+
+<div class="menu" id="menu" hidden>
+  <nav class="menu-sheet" aria-label="Menu">
+    <div>
+      <div class="menu-head"><h2 class="serif">Menu</h2><button class="menu-btn" id="menuClose" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <ul class="nav">
+        <li><a href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>Home</span></a></li>
+        <li><a href="#handed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5 12 4l8 3.5v9L12 20l-8-3.5z"/><path d="M12 11.5 4 7.5M12 11.5l8-4M12 11.5V20"/></svg><span>Handed Down</span></a></li>
+        <li><a href="#new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.2 5 5.3.5-4 3.6 1.2 5.3L12 15.2 7.3 17.9l1.2-5.3-4-3.6 5.3-.5z"/></svg><span>New Favorites</span></a></li>
+        <li><a href="#spoons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="15.6" cy="8.4" rx="4.3" ry="5.6" transform="rotate(45 15.6 8.4)"/><path d="M12.4 11.6 4.6 19.4a1.5 1.5 0 0 0 2.1 2.1l7.8-7.8"/></svg><span>Gold Spoons</span></a></li>
+        <li><a href="#journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Journal</span></a></li>
+        <li><a href="#add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add a recipe</span></a></li>
+      </ul>
+    </div>
+    <div class="menu-foot"><button class="navbtn" id="menuSignout" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg><span>Sign out</span></button></div>
+  </nav>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="confetti" aria-hidden="true"></div>
 

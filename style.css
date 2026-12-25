@@ -40,8 +40,8 @@ h1,h2{margin:0}
 /* Layout */
 #app{padding:calc(var(--safe-t) + 10px) calc(var(--safe-r) + var(--m)) calc(var(--safe-b) + 40px) calc(var(--safe-l) + var(--m));max-width:620px;margin:0 auto}
 .top{display:flex;align-items:center;gap:10px;min-height:48px;margin:0 -6px 6px}
-.back{background:none;border:0;color:var(--tomato-d);font:500 19px var(--sans);padding:10px 6px;min-height:48px;cursor:pointer}
-.top-title{font-size:16px;color:var(--ink2);margin-left:auto;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{flex:none;white-space:nowrap;background:none;border:0;color:var(--tomato-d);font:500 19px var(--sans);padding:10px 6px;min-height:48px;cursor:pointer}
+.top-title{font-size:16px;color:var(--ink2);margin-left:auto;max-width:50%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .view{animation:viewIn .35s ease}
 @keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .page-h{font-size:34px;margin:6px 0 4px}
@@ -208,3 +208,23 @@ input:focus,select:focus,textarea:focus{outline:2.5px solid #c2452d55;border-col
 .spoontile .spoon{width:38px;height:38px;color:#d9ccb8}
 .spoontile.got{border:1.5px solid #e2c98d;background:#fbf3e0;color:var(--ink)}
 .spoontile.got .spoon{color:var(--gold);filter:drop-shadow(0 2px 2px #9c742655)}
+
+/* Menu */
+.menu-btn{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--walnut);cursor:pointer;padding:0;margin-left:auto}
+.top-title+.menu-btn{margin-left:8px}
+.menu-btn svg{width:22px;height:22px}
+.menu-btn:active{background:var(--card2);transform:scale(.95)}
+.menu{position:fixed;inset:0;z-index:58;background:#2b242099;display:flex;justify-content:flex-end;animation:mfade .18s ease-out}
+.menu-sheet{width:min(300px,86vw);height:100%;overflow:auto;background:var(--paper);border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;gap:24px;
+ padding:calc(22px + var(--safe-t)) calc(20px + var(--safe-r)) calc(22px + var(--safe-b)) 20px;animation:mslide .24s cubic-bezier(.2,.8,.2,1)}
+.menu-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.menu-head h2{font-size:26px;color:var(--ink)}
+.nav{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.nav a,.navbtn{display:flex;align-items:center;gap:14px;min-height:54px;padding:0 14px;border-radius:var(--r-md);color:var(--ink);text-decoration:none;font:500 18px var(--sans);border:0;background:none;width:100%;cursor:pointer;text-align:left}
+.nav svg,.navbtn svg{width:24px;height:24px;flex:none;color:var(--walnut)}
+.nav a:active,.navbtn:active{background:var(--card2)}
+.nav a[aria-current=page]{background:var(--tomato);color:#fff;font-weight:600}
+.nav a[aria-current=page] svg{color:#fff}
+.menu-foot{padding-top:14px;border-top:1px solid var(--line)}
+.navbtn,.navbtn svg{color:var(--tomato-d)}
+@keyframes mfade{from{opacity:0}}@keyframes mslide{from{transform:translateX(40px);opacity:0}}

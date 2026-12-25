@@ -168,7 +168,8 @@ function route() {
   if (view !== 'cook') releaseWake();
   document.querySelectorAll('#app .view').forEach(s => s.hidden = true);
   const sec = $('v-' + ({r: 'recipe', handed: 'recipes', new: 'recipes', add: 'edit'}[view] || view)); sec.hidden = false;
-  $('top').hidden = view === 'home';
+  $('backBtn').hidden = view === 'home';
+  closeMenu(false); markMenu(view);
   if (view === 'r' && LISTS.includes(cameFrom)) route.back = '#' + cameFrom; else if (view === 'r' && cameFrom === 'home') route.back = '#home';
   if (view === 'add') route.back = LISTS.includes(cameFrom) ? '#' + cameFrom : '#home';
   const back = (view === 'cook' || view === 'done' || view === 'edit') && id ? '#r/' + id : view === 'r' ? (route.back || '#home') : view === 'add' ? route.back : '#home';
@@ -357,8 +358,43 @@ function celebrate() {
   setTimeout(() => box.innerHTML = '', 3400);
 }
 
+/* ---------- Menu (like the land app's) ---------- */
+const menuOpen = () => !$('menu').hidden;
+function markMenu(view) {
+  const cur = {home: '#home', handed: '#handed', new: '#new', spoons: '#spoons', journal: '#journal', add: '#add'}[view];
+  document.querySelectorAll('#menu .nav a').forEach(a => a.getAttribute('href') === cur ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+}
+function openMenu() {
+  $('menu').hidden = false; $('menuBtn').setAttribute('aria-expanded', 'true');
+  const so = $('menuSignout'); so.classList.remove('sure'); so.querySelector('span').textContent = 'Sign out';
+  const a = $('menu').querySelector('[aria-current=page]') || $('menu').querySelector('a'); if (a) a.focus();
+}
+function closeMenu(focusBtn) {
+  if (!menuOpen()) return; $('menu').hidden = true; $('menuBtn').setAttribute('aria-expanded', 'false');
+  if (focusBtn) $('menuBtn').focus();
+}
+function wireMenu() {
+  $('menuBtn').addEventListener('click', () => menuOpen() ? closeMenu(true) : openMenu());
+  $('menuClose').addEventListener('click', () => closeMenu(true));
+  $('menu').addEventListener('click', e => {
+    if (e.target === $('menu')) { closeMenu(true); return; }
+    const a = e.target.closest('a'); if (!a) return;
+    if (a.getAttribute('href') === '#add') { e.preventDefault(); closeMenu(false); location.hash = '#add/' + (listSec === 'new' && cameFrom === 'new' ? 'new' : 'handed'); return; }
+    if (a.getAttribute('href') === (location.hash || '#home')) closeMenu(false);
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && menuOpen()) closeMenu(true); });
+  const so = $('menuSignout');
+  if (PREVIEW) { so.closest('.menu-foot').hidden = true; return; }
+  so.addEventListener('click', async () => {
+    if (!so.classList.contains('sure')) { so.classList.add('sure'); so.querySelector('span').textContent = 'Tap again to sign out'; return; }
+    try { const r = await sb.auth.signOut(); if (r && r.error) localStorage.removeItem('kr.auth'); } catch (e) { localStorage.removeItem('kr.auth'); }
+    location.replace(location.pathname); location.reload();
+  });
+}
+
 /* ---------- Wiring ---------- */
 function wire() {
+  wireMenu();
   window.addEventListener('hashchange', route);
   $('backBtn').addEventListener('click', () => { location.hash = $('backBtn').dataset.to || '#home'; });
   document.querySelector('.seg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.f; showList(); });

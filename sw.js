@@ -1,7 +1,7 @@
 // Keeps the app itself on the phone so it opens quickly and with a weak signal.
 // App files: network first (so updates land), saved copy after a few seconds. Pinned library: saved copy first.
 // Supabase requests are never touched.
-const CACHE = 'kr-shell-v2';
+const CACHE = 'kr-shell-v3';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'config.js', 'manifest.webmanifest',
   'icons/icon-512.png', 'icons/icon-192.png', 'icons/apple-touch-icon.png',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'];
